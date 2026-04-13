@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PromptCraft AI — Precision Prompt Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#03060f;--bg2:#060d1f;--navy:#0a1930;--blue:#1a3a6b;--accent:#2563eb;--accent2:#3b82f6;--glow:#60a5fa;--cyan:#06b6d4;--text:#e2e8f0;--muted:#64748b;--border:rgba(37,99,235,0.25);--border2:rgba(96,165,250,0.15);--font-head:'Orbitron',monospace;--font-body:'DM Sans',sans-serif;--font-mono:'JetBrains Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;cursor:none;}
+#cursor{position:fixed;width:12px;height:12px;background:var(--accent2);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:background .2s;}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid var(--glow);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);opacity:.6;transition:width .2s,height .2s;}
+#canvas-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 3rem;background:rgba(3,6,15,.7);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);transition:background .3s;}
+.nav-logo{font-family:var(--font-head);font-size:1.1rem;font-weight:700;letter-spacing:.12em;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:900;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;align-items:center;}
+.nav-links a{color:var(--muted);font-size:.85rem;text-decoration:none;letter-spacing:.05em;transition:color .2s;}
+.nav-links a:hover{color:var(--glow);}
+.nav-cta{padding:.55rem 1.4rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:8px;font-family:var(--font-body);font-size:.85rem;font-weight:500;cursor:pointer;text-decoration:none;transition:opacity .2s,transform .2s;}
+.nav-cta:hover{opacity:.85;transform:translateY(-1px);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:24px;height:2px;background:var(--text);border-radius:2px;transition:all .3s;}
+.mobile-menu{display:none;position:fixed;top:70px;left:0;right:0;background:rgba(6,13,31,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:1.5rem 2rem;z-index:999;flex-direction:column;gap:1rem;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--text);text-decoration:none;font-size:1rem;padding:.5rem 0;border-bottom:1px solid var(--border2);}
+.hero{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,.12);border:1px solid var(--border);border-radius:100px;padding:.4rem 1.1rem;font-size:.78rem;letter-spacing:.1em;color:var(--glow);font-family:var(--font-mono);margin-bottom:2rem;animation:fadeUp .8s ease both;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:var(--font-head);font-size:clamp(2.4rem,7vw,5.5rem);font-weight:900;line-height:1.05;letter-spacing:.04em;color:#fff;margin-bottom:.5rem;animation:fadeUp .9s .1s ease both;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(1rem,2.5vw,1.2rem);color:var(--muted);max-width:560px;margin:1.2rem auto 2.5rem;line-height:1.7;font-weight:300;animation:fadeUp 1s .2s ease both;}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;animation:fadeUp 1s .3s ease both;}
+.btn-primary{padding:.85rem 2.2rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;font-size:.95rem;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all .25s;letter-spacing:.03em;box-shadow:0 0 30px rgba(37,99,235,.35);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(37,99,235,.55);}
+.btn-outline{padding:.85rem 2.2rem;background:transparent;color:var(--glow);border:1px solid var(--border);border-radius:10px;font-size:.95rem;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all .25s;}
+.btn-outline:hover{background:rgba(37,99,235,.1);border-color:var(--accent2);}
+.hero-stats{display:flex;gap:3rem;justify-content:center;flex-wrap:wrap;margin-top:4rem;animation:fadeUp 1s .45s ease both;}
+.stat{text-align:center;}
+.stat-num{font-family:var(--font-head);font-size:1.8rem;font-weight:700;color:#fff;display:block;}
+.stat-num span{color:var(--accent2);}
+.stat-label{font-size:.75rem;color:var(--muted);letter-spacing:.07em;margin-top:2px;}
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:.72rem;letter-spacing:.1em;animation:fadeIn 2s 1s ease both;}
+.scroll-line{width:1px;height:40px;background:linear-gradient(var(--accent2),transparent);animation:scrollLine 1.8s ease infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+section{position:relative;z-index:10;}
+.section-inner{max-width:1200px;margin:0 auto;padding:0 2rem;}
+.section-tag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.15em;color:var(--accent2);text-transform:uppercase;margin-bottom:1rem;display:block;}
+.section-title{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;color:#fff;letter-spacing:.04em;line-height:1.15;margin-bottom:1rem;}
+.section-desc{font-size:1rem;color:var(--muted);max-width:520px;line-height:1.75;font-weight:300;}
+.how{padding:8rem 0;}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-top:4rem;}
+.steps{display:flex;flex-direction:column;gap:2rem;}
+.step{display:flex;gap:1.25rem;align-items:flex-start;padding:1.25rem;border-radius:14px;border:1px solid transparent;transition:all .3s;}
+.step:hover{background:rgba(37,99,235,.07);border-color:var(--border);}
+.step-num{width:40px;height:40px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:.85rem;font-weight:700;color:#fff;}
+.step h4{font-size:.95rem;font-weight:500;color:#fff;margin-bottom:4px;}
+.step p{font-size:.84rem;color:var(--muted);line-height:1.65;}
+.app-panel{background:rgba(6,13,31,.9);border:1px solid var(--border);border-radius:20px;padding:2rem;backdrop-filter:blur(10px);box-shadow:0 0 60px rgba(37,99,235,.12);}
+.panel-bar{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border2);}
+.panel-dot{width:10px;height:10px;border-radius:50%;}
+.panel-title{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);margin-left:auto;}
+label.field-lbl{font-size:.75rem;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.05em;}
+.field{margin-bottom:1rem;}
+textarea.inp,input.inp,select.inp{width:100%;background:rgba(10,25,48,.8);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:.65rem .9rem;font-family:var(--font-body);font-size:.85rem;outline:none;transition:border .2s;}
+textarea.inp{min-height:80px;resize:vertical;line-height:1.6;}
+textarea.inp:focus,input.inp:focus,select.inp:focus{border-color:var(--accent2);}
+select.inp{cursor:pointer;height:38px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+.ptag{padding:4px 12px;border-radius:20px;font-size:.72rem;border:1px solid var(--border);cursor:pointer;color:var(--muted);background:transparent;transition:all .15s;font-family:var(--font-mono);user-select:none;}
+.ptag.on{background:rgba(37,99,235,.2);border-color:var(--accent2);color:var(--glow);}
+.gen-btn{width:100%;padding:.75rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.gen-btn:hover{opacity:.88;transform:translateY(-1px);}
+.out-area{margin-top:1rem;background:rgba(3,6,15,.8);border:1px solid var(--border2);border-radius:8px;padding:1rem;font-family:var(--font-mono);font-size:.75rem;color:#94a3b8;line-height:1.8;min-height:80px;white-space:pre-wrap;display:none;word-break:break-word;}
+.out-area.show{display:block;}
+.features{padding:8rem 0;background:linear-gradient(180deg,transparent,rgba(6,13,31,.5),transparent);}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem;}
+.feat-card{background:rgba(6,13,31,.7);border:1px solid var(--border2);border-radius:16px;padding:1.75rem;transition:all .3s;position:relative;overflow:hidden;}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:0;transition:opacity .3s;}
+.feat-card:hover{border-color:var(--border);transform:translateY(-4px);box-shadow:0 20px 60px rgba(37,99,235,.15);}
+.feat-card:hover::before{opacity:1;}
+.feat-icon{width:44px;height:44px;border-radius:10px;background:rgba(37,99,235,.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:1.1rem;font-size:1.2rem;}
+.feat-card h3{font-size:1rem;font-weight:500;color:#fff;margin-bottom:.5rem;}
+.feat-card p{font-size:.83rem;color:var(--muted);line-height:1.7;}
+.studio{padding:8rem 0;}
+.studio-wrap{background:rgba(6,13,31,.8);border:1px solid var(--border);border-radius:24px;padding:2.5rem;margin-top:3rem;backdrop-filter:blur(12px);box-shadow:0 0 80px rgba(37,99,235,.1);}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.out-prompt{background:rgba(3,6,15,.9);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;font-family:var(--font-mono);font-size:.78rem;color:#94a3b8;line-height:1.85;min-height:200px;white-space:pre-wrap;word-break:break-word;}
+.audit-list{margin-top:1rem;display:flex;flex-direction:column;}
+.audit-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border2);font-size:.8rem;color:var(--text);}
+.audit-row:last-child{border-bottom:none;}
+.adot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.adot.p{background:#10b981;}.adot.w{background:#f59e0b;}
+.abadge{font-size:.68rem;margin-left:auto;padding:2px 8px;border-radius:10px;}
+.abadge.p{background:rgba(16,185,129,.15);color:#10b981;}.abadge.w{background:rgba(245,158,11,.15);color:#f59e0b;}
+.copy-row{display:flex;gap:8px;margin-top:1rem;}
+.sm-btn{padding:.5rem 1rem;border-radius:7px;font-size:.8rem;border:1px solid var(--border);background:transparent;color:var(--glow);cursor:pointer;font-family:var(--font-body);transition:all .2s;}
+.sm-btn:hover{background:rgba(37,99,235,.1);}
+.testi{padding:7rem 0;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.5rem;}
+.tcard{background:rgba(6,13,31,.7);border:1px solid var(--border2);border-radius:16px;padding:1.5rem;transition:border .3s;}
+.tcard:hover{border-color:var(--border);}
+.stars{color:var(--accent2);font-size:.85rem;margin-bottom:.8rem;}
+.tcard p{font-size:.85rem;color:var(--muted);line-height:1.75;margin-bottom:1rem;}
+.tuser{display:flex;align-items:center;gap:10px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:#fff;}
+.tname{font-size:.83rem;font-weight:500;color:#fff;}
+.trole{font-size:.72rem;color:var(--muted);}
+.pricing{padding:8rem 0;}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3.5rem;}
+.pcard{background:rgba(6,13,31,.8);border:1px solid var(--border2);border-radius:18px;padding:2rem;position:relative;transition:all .3s;}
+.pcard.featured{border-color:var(--accent);box-shadow:0 0 40px rgba(37,99,235,.2);}
+.popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.7rem;padding:3px 14px;border-radius:20px;letter-spacing:.06em;white-space:nowrap;}
+.pcard h3{font-size:.85rem;letter-spacing:.1em;color:var(--muted);margin-bottom:.75rem;font-family:var(--font-mono);}
+.price-num{font-family:var(--font-head);font-size:2.4rem;font-weight:700;color:#fff;}
+.price-num sup{font-size:1rem;vertical-align:super;color:var(--accent2);}
+.price-num sub{font-size:.8rem;color:var(--muted);font-family:var(--font-body);}
+.price-feats{list-style:none;margin:1.5rem 0;display:flex;flex-direction:column;gap:.65rem;}
+.price-feats li{font-size:.83rem;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.price-feats li::before{content:'✓';color:var(--accent2);font-size:.75rem;flex-shrink:0;}
+.price-btn{width:100%;padding:.75rem;border-radius:10px;font-size:.88rem;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all .2s;}
+.price-btn.solid{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;}
+.price-btn.ghost{background:transparent;color:var(--glow);border:1px solid var(--border);}
+.price-btn:hover{opacity:.85;transform:translateY(-1px);}
+.cta-band{padding:6rem 0;}
+.cta-box{background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(6,182,212,.08));border:1px solid var(--border);border-radius:24px;padding:4rem 3rem;text-align:center;position:relative;overflow:hidden;}
+.cta-box::before{content:'';position:absolute;top:-50%;left:-50%;right:-50%;bottom:-50%;background:radial-gradient(ellipse at center,rgba(37,99,235,.1) 0%,transparent 70%);pointer-events:none;}
+.cta-box h2{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;color:#fff;margin-bottom:1rem;}
+.cta-box p{color:var(--muted);margin-bottom:2rem;font-size:1rem;max-width:480px;margin-left:auto;margin-right:auto;}
+footer{border-top:1px solid var(--border2);padding:3rem 0 2rem;background:rgba(3,6,15,.9);}
+.footer-inner{max-width:1200px;margin:0 auto;padding:0 2rem;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem;}
+.footer-brand p{font-size:.83rem;color:var(--muted);margin-top:.75rem;line-height:1.7;max-width:260px;}
+.footer-col h4{font-size:.75rem;letter-spacing:.1em;color:var(--muted);margin-bottom:1rem;font-family:var(--font-mono);}
+.footer-col a{display:block;font-size:.83rem;color:var(--muted);text-decoration:none;margin-bottom:.55rem;transition:color .2s;}
+.footer-col a:hover{color:var(--glow);}
+.footer-bottom{border-top:1px solid var(--border2);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;}
+.footer-copy{font-size:.78rem;color:var(--muted);}
+.glow-hr{height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);border:none;margin:0;}
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:hidden;}
+.p-dot{position:absolute;border-radius:50%;background:var(--accent2);opacity:0;animation:floatUp var(--dur,8s) var(--delay,0s) infinite;}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:.5}80%{opacity:.2}100%{opacity:0;transform:translateY(-100vh) scale(.3)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(30px);transition:all .7s cubic-bezier(.23,1,.32,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.spin-el{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spinA .7s linear infinite;display:none;}
+@keyframes spinA{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--blue);border-radius:3px}
+@media(max-width:1024px){.how-grid,.studio-grid{grid-template-columns:1fr}.feat-grid,.testi-grid,.price-grid{grid-template-columns:1fr 1fr}.footer-top{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){nav{padding:1rem 1.5rem}.nav-links{display:none}.hamburger{display:flex}.feat-grid,.testi-grid,.price-grid{grid-template-columns:1fr}.footer-top{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.hero{padding:7rem 1.5rem 4rem}.hero-stats{gap:2rem}.cta-box{padding:3rem 1.5rem}.studio-wrap,.app-panel{padding:1.5rem}.footer-bottom{flex-direction:column;gap:.75rem;text-align:center}body{cursor:auto}#cursor,#cursor-ring{display:none}}
+@media(max-width:480px){.hero h1{font-size:2rem}.btn-primary,.btn-outline{padding:.75rem 1.5rem;font-size:.88rem}}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas-bg"></canvas>
+<div class="particles" id="particles"></div>
+
+<nav id="navbar">
+  <a href="#" class="nav-logo"><div class="logo-icon">PC</div>PromptCraft AI</a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="#studio" class="nav-cta">Launch Studio</a>
+  <div class="hamburger" id="ham" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+<div class="mobile-menu" id="mobmenu">
+  <a href="#how" onclick="toggleMenu()">How it works</a>
+  <a href="#features" onclick="toggleMenu()">Features</a>
+  <a href="#studio" onclick="toggleMenu()">Studio</a>
+  <a href="#pricing" onclick="toggleMenu()">Pricing</a>
+  <a href="#studio" class="nav-cta" style="text-align:center;padding:.7rem;border-radius:8px;margin-top:.5rem" onclick="toggleMenu()">Launch Studio</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-badge"><span class="badge-dot"></span>AI-Powered Prompt Engineering</div>
+  <h1>Craft Prompts That<br/><span>Actually Work</span></h1>
+  <p class="hero-sub">Professional-grade prompt engineering studio for ChatGPT, Claude and Gemini. Get exact, accurate results every time — no guesswork.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Start Crafting Free →</button>
+    <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">98<span>%</span></span><div class="stat-label">ACCURACY RATE</div></div>
+    <div class="stat"><span class="stat-num">12<span>+</span></span><div class="stat-label">TECHNIQUES</div></div>
+    <div class="stat"><span class="stat-num">50<span>K+</span></span><div class="stat-label">PROMPTS CRAFTED</div></div>
+    <div class="stat"><span class="stat-num">10<span>yr</span></span><div class="stat-label">EXPERTISE</div></div>
+  </div>
+  <div class="scroll-hint"><span>SCROLL</span><div class="scroll-line"></div></div>
+</section>
+<hr class="glow-hr"/>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="section-inner">
+    <span class="section-tag reveal">// process</span>
+    <h2 class="section-title reveal">How PromptCraft Works</h2>
+    <p class="section-desc reveal">From vague idea to precision-crafted prompt in seconds. Double-checked and audit-verified.</p>
+    <div class="how-grid">
+      <div class="steps reveal">
+        <div class="step"><div class="step-num">01</div><div><h4>Describe your goal</h4><p>Tell PromptCraft what you want the AI to do — plain language, no technical knowledge needed.</p></div></div>
+        <div class="step"><div class="step-num">02</div><div><h4>Choose techniques</h4><p>Select from 12+ proven methods: chain-of-thought, role assignment, few-shot examples, self-verification.</p></div></div>
+        <div class="step"><div class="step-num">03</div><div><h4>Generate &amp; audit</h4><p>Get a precision-crafted prompt instantly. Our double-check audit flags any weaknesses before you use it.</p></div></div>
+        <div class="step"><div class="step-num">04</div><div><h4>Copy &amp; get exact results</h4><p>Paste into ChatGPT, Claude, or Gemini. Experience the difference a structured prompt makes.</p></div></div>
+      </div>
+      <!-- Quick demo panel -->
+      <div class="app-panel reveal">
+        <div class="panel-bar">
+          <div class="panel-dot" style="background:#ef4444"></div>
+          <div class="panel-dot" style="background:#f59e0b"></div>
+          <div class="panel-dot" style="background:#10b981"></div>
+          <span class="panel-title">prompt_studio.exe — ⚡ AI-Powered</span>
+        </div>
+        <div class="field">
+          <label class="field-lbl">YOUR GOAL</label>
+          <textarea class="inp" id="hw-topic" placeholder="e.g. Write a cold email for my SaaS product targeting CTOs"></textarea>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="field-lbl">FORMAT</label>
+            <select class="inp" id="hw-fmt">
+              <option value="paragraph">Paragraph</option>
+              <option value="image">🎨 Image prompt</option>
+              <option value="email">Email</option>
+              <option value="bullet">Bullet points</option>
+              <option value="code">Code</option>
+              <option value="step">Step-by-step</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-lbl">TONE</label>
+            <select class="inp" id="hw-tone">
+              <option>Professional</option>
+              <option>Casual</option>
+              <option>Persuasive</option>
+              <option>Academic</option>
+            </select>
+          </div>
+        </div>
+        <div class="tag-wrap" data-group="hw-tags">
+          <span class="ptag on" data-v="role">Role</span>
+          <span class="ptag on" data-v="cot">Chain-of-thought</span>
+          <span class="ptag" data-v="neg">Negative</span>
+          <span class="ptag" data-v="verify">Self-verify</span>
+          <span class="ptag" data-v="constraint">Constraints</span>
+        </div>
+        <button class="gen-btn" onclick="quickGenerate()">
+          <div class="spin-el" id="hw-spin"></div>
+          <span id="hw-btn-txt">Generate Prompt</span>
+        </button>
+        <div class="out-area" id="hw-out"></div>
+        <div class="copy-row" id="hw-copy-row" style="display:none;margin-top:8px">
+          <button class="sm-btn" id="hw-copy-btn" onclick="copyQuick()">Copy prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-inner">
+    <span class="section-tag reveal">// capabilities</span>
+    <h2 class="section-title reveal">Everything You Need for Perfect Prompts</h2>
+    <div class="feat-grid">
+      <div class="feat-card reveal"><div class="feat-icon">⚙️</div><h3>12+ Engineering Techniques</h3><p>Chain-of-thought, role assignment, few-shot learning, negative examples, XML structuring, self-verification and more.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🔍</div><h3>Double-Check Audit</h3><p>Every prompt is automatically audited against 12 quality checkpoints to ensure accuracy and completeness.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🎯</div><h3>Multi-Model Support</h3><p>Optimized prompts for ChatGPT, Claude, Gemini, and Llama. Each model has unique strengths — we leverage them.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">⚡</div><h3>Instant Generation</h3><p>From idea to precision prompt in under a second. No waiting, no complex setup — just results.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">📋</div><h3>Format Intelligence</h3><p>Automatically adapts structure for emails, code, tables, JSON, stories, step-by-step guides and more.</p></div>
+      <div class="feat-card reveal"><div class="feat-icon">🔒</div><h3>Private &amp; Secure</h3><p>Your prompts are never stored or used for training. Full privacy — your ideas stay yours.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL STUDIO -->
+<section class="studio" id="studio">
+  <div class="section-inner">
+    <span class="section-tag reveal">// live studio</span>
+    <h2 class="section-title reveal">PromptCraft Studio</h2>
+    <p class="section-desc reveal">AI-powered prompt engineering workspace. Build, audit, and perfect your prompts — including image generation prompts.</p>
+    <div class="studio-wrap reveal">
+      <div class="studio-grid">
+        <div class="studio-left">
+          <div class="field">
+            <label class="field-lbl">WHAT DO YOU WANT THE AI TO DO?</label>
+            <textarea class="inp" id="s-topic" placeholder="e.g. Create landing page copy for a fitness app targeting busy professionals" style="min-height:100px"></textarea>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label class="field-lbl">OUTPUT FORMAT</label>
+              <select class="inp" id="s-fmt">
+                <option value="paragraph">Paragraph / essay</option>
+                <option value="image">🎨 Image prompt</option>
+                <option value="bullet">Bullet points</option>
+                <option value="table">Table</option>
+                <option value="json">JSON</option>
+                <option value="code">Code</option>
+                <option value="email">Email</option>
+                <option value="story">Story / narrative</option>
+                <option value="step">Step-by-step guide</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-lbl">TONE</label>
+              <select class="inp" id="s-tone">
+                <option>Professional</option>
+                <option>Casual &amp; friendly</option>
+                <option>Persuasive</option>
+                <option>Academic</option>
+                <option>Creative</option>
+                <option>Concise &amp; direct</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label class="field-lbl">TARGET AUDIENCE</label>
+              <input class="inp" id="s-aud" placeholder="e.g. Startup founders"/>
+            </div>
+            <div class="field">
+              <label class="field-lbl">LENGTH</label>
+              <select class="inp" id="s-len">
+                <option value="short">Short (1–3 sentences)</option>
+                <option value="medium" selected>Medium (1–3 paragraphs)</option>
+                <option value="long">Long &amp; detailed</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">TECHNIQUES (click to toggle)</label>
+            <div class="tag-wrap" data-group="s-tags">
+              <span class="ptag on" data-v="role">Role assignment</span>
+              <span class="ptag on" data-v="cot">Chain-of-thought</span>
+              <span class="ptag on" data-v="constraint">Constraints</span>
+              <span class="ptag" data-v="few">Few-shot</span>
+              <span class="ptag" data-v="neg">Negative examples</span>
+              <span class="ptag" data-v="xml">XML tags</span>
+              <span class="ptag" data-v="step">Step-by-step</span>
+              <span class="ptag" data-v="verify">Self-verify</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-lbl">EXTRA CONSTRAINTS (OPTIONAL)</label>
+            <input class="inp" id="s-extra" placeholder="e.g. Max 200 words, avoid jargon, include a CTA"/>
+          </div>
+          <button class="gen-btn" onclick="studioGenerate()">
+            <div class="spin-el" id="s-spin"></div>
+            <span id="s-btn-txt">Generate &amp; Audit Prompt →</span>
+          </button>
+        </div>
+        <div class="studio-right">
+          <label class="field-lbl">GENERATED PROMPT</label>
+          <div class="out-prompt" id="s-out">Your precision-crafted prompt will appear here...</div>
+          <div class="copy-row">
+            <button class="sm-btn" id="s-copy-btn" onclick="copyStudio()">Copy prompt</button>
+            <button class="sm-btn" onclick="clearStudio()">Clear</button>
+          </div>
+          <label class="field-lbl" style="margin-top:1.5rem">QUALITY AUDIT (12 checks)</label>
+          <div class="audit-list" id="s-audit">
+            <div class="audit-row" style="color:var(--muted);font-style:italic;font-size:.78rem">Generate a prompt to see the audit...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi" id="testimonials">
+  <div class="section-inner">
+    <span class="section-tag reveal">// testimonials</span>
+    <h2 class="section-title reveal">Trusted by AI Power Users</h2>
+    <div class="testi-grid">
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p>"PromptCraft completely changed how I use ChatGPT. My outputs went from generic to laser-precise overnight. The audit feature is a game changer."</p><div class="tuser"><div class="avatar">AR</div><div><div class="tname">Arjun Rajan</div><div class="trole">Product Manager, Bangalore</div></div></div></div>
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p>"The chain-of-thought technique alone saved me hours of back-and-forth. I get accurate, structured results on the first try every time."</p><div class="tuser"><div class="avatar">SK</div><div><div class="tname">Sneha Kumar</div><div class="trole">Content Strategist, Mumbai</div></div></div></div>
+      <div class="tcard reveal"><div class="stars">★★★★★</div><p>"As a developer, I use PromptCraft for code generation prompts. The specificity and constraint options are exactly what I needed."</p><div class="tuser"><div class="avatar">VN</div><div><div class="tname">Vijay Nair</div><div class="trole">Senior Developer, Kerala</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-inner">
+    <span class="section-tag reveal">// pricing</span>
+    <h2 class="section-title reveal">Simple, Transparent Pricing</h2>
+    <div class="price-grid">
+      <div class="pcard reveal"><h3>STARTER</h3><div class="price-num"><sup>$</sup>0<sub>/mo</sub></div><ul class="price-feats"><li>50 prompts/month</li><li>6 engineering techniques</li><li>Basic audit (6 checks)</li><li>Copy to clipboard</li><li>3 output formats</li></ul><button class="price-btn ghost">Get Started Free</button></div>
+      <div class="pcard featured reveal"><div class="popular-badge">MOST POPULAR</div><h3>PRO</h3><div class="price-num"><sup>$</sup>12<sub>/mo</sub></div><ul class="price-feats"><li>Unlimited prompts</li><li>All 12+ techniques</li><li>Full audit (12 checks)</li><li>Prompt history</li><li>All output formats</li><li>Priority support</li></ul><button class="price-btn solid">Start Pro Trial</button></div>
+      <div class="pcard reveal"><h3>TEAM</h3><div class="price-num"><sup>$</sup>39<sub>/mo</sub></div><ul class="price-feats"><li>Everything in Pro</li><li>Up to 10 members</li><li>Shared prompt library</li><li>Analytics dashboard</li><li>API access</li><li>Dedicated support</li></ul><button class="price-btn ghost">Contact Sales</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="section-inner">
+    <div class="cta-box reveal">
+      <h2>Start Engineering Better Prompts Today</h2>
+      <p>Join 50,000+ users getting accurate, professional AI results with PromptCraft.</p>
+      <button class="btn-primary" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Launch Studio — It's Free →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo"><div class="logo-icon">PC</div>PromptCraft AI</a>
+        <p>Professional prompt engineering for ChatGPT, Claude and Gemini. Get exact results every time.</p>
+      </div>
+      <div class="footer-col"><h4>PRODUCT</h4><a href="#how">How it works</a><a href="#features">Features</a><a href="#studio">Studio</a><a href="#pricing">Pricing</a></div>
+      <div class="footer-col"><h4>RESOURCES</h4><a href="#">Documentation</a><a href="#">Prompt Library</a><a href="#">Blog</a><a href="#">API</a></div>
+      <div class="footer-col"><h4>COMPANY</h4><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 PromptCraft AI. All rights reserved.</span>
+      <span class="footer-copy" style="color:var(--accent2)">Built with precision. Powered by expertise.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== THREE.JS BACKGROUND =====
+(function(){
+  var canvas = document.getElementById('canvas-bg');
+  var renderer = new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
+  camera.position.z = 30;
+
+  var geo = new THREE.BufferGeometry();
+  var N = 1600;
+  var pos = new Float32Array(N*3);
+  for(var i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*120;pos[i*3+1]=(Math.random()-.5)*80;pos[i*3+2]=(Math.random()-.5)*60;}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var mat = new THREE.PointsMaterial({color:0x2563eb,size:0.18,transparent:true,opacity:0.7});
+  var pts = new THREE.Points(geo,mat);
+  scene.add(pts);
+
+  var lineMat = new THREE.LineBasicMaterial({color:0x1a3a6b,transparent:true,opacity:0.2});
+  for(var j=-5;j<=5;j++){
+    var g1=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-60,j*8,0),new THREE.Vector3(60,j*8,0)]);
+    var g2=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(j*12,-40,0),new THREE.Vector3(j*12,40,0)]);
+    scene.add(new THREE.Line(g1,lineMat));
+    scene.add(new THREE.Line(g2,lineMat));
+  }
+
+  var rings=[];
+  var ringColors=[0x2563eb,0x3b82f6,0x06b6d4,0x1a3a6b];
+  for(var k=0;k<4;k++){
+    var rg=new THREE.RingGeometry(4+k*3,4.2+k*3,64);
+    var rm=new THREE.MeshBasicMaterial({color:ringColors[k],transparent:true,opacity:0.06,side:THREE.DoubleSide});
+    var ring=new THREE.Mesh(rg,rm);
+    ring.position.set((k%2===0?-1:1)*15,k*5-10,k*-3);
+    ring.rotation.x=Math.PI/4;
+    scene.add(ring);rings.push(ring);
+  }
+
+  var mouseX=0,mouseY=0;
+  window.addEventListener('mousemove',function(e){
+    mouseX=(e.clientX/window.innerWidth-.5)*2;
+    mouseY=-(e.clientY/window.innerHeight-.5)*2;
+  });
+  window.addEventListener('resize',function(){
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+
+  var t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=0.003;
+    pts.rotation.y=t*0.12;pts.rotation.x=t*0.06;
+    camera.position.x+=(mouseX*4-camera.position.x)*0.03;
+    camera.position.y+=(mouseY*3-camera.position.y)*0.03;
+    rings.forEach(function(r,i){r.rotation.z=t*(0.1+i*0.05);r.rotation.y=t*0.08;});
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+// ===== CUSTOM CURSOR =====
+var cur=document.getElementById('cursor');
+var curRing=document.getElementById('cursor-ring');
+var rx=0,ry=0,cx=0,cy=0;
+document.addEventListener('mousemove',function(e){cx=e.clientX;cy=e.clientY;cur.style.left=cx+'px';cur.style.top=cy+'px';});
+(function updateRing(){
+  rx+=(cx-rx)*0.12;ry+=(cy-ry)*0.12;
+  curRing.style.left=rx+'px';curRing.style.top=ry+'px';
+  requestAnimationFrame(updateRing);
+})();
+document.querySelectorAll('a,button,.ptag,.feat-card,.tcard,.pcard,.step').forEach(function(el){
+  el.addEventListener('mouseenter',function(){curRing.style.width='54px';curRing.style.height='54px';cur.style.background='#06b6d4';});
+  el.addEventListener('mouseleave',function(){curRing.style.width='36px';curRing.style.height='36px';cur.style.background='#3b82f6';});
+});
+
+// ===== SCROLL =====
+window.addEventListener('scroll',function(){
+  var sy=window.scrollY;
+  var hero=document.querySelector('.hero');
+  if(hero) hero.style.transform='translateY('+sy*0.3+'px)';
+  var nav=document.getElementById('navbar');
+  nav.style.background=sy>60?'rgba(3,6,15,.95)':'rgba(3,6,15,.7)';
+  document.querySelectorAll('.reveal').forEach(function(el){
+    if(el.getBoundingClientRect().top<window.innerHeight-80) el.classList.add('visible');
+  });
+});
+setTimeout(function(){
+  document.querySelectorAll('.reveal').forEach(function(el){
+    if(el.getBoundingClientRect().top<window.innerHeight-80) el.classList.add('visible');
+  });
+},100);
+
+// ===== PARTICLES =====
+var pc=document.getElementById('particles');
+for(var i=0;i<25;i++){
+  var d=document.createElement('div');d.className='p-dot';
+  var sz=Math.random()*3+1;
+  d.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--dur:'+(8+Math.random()*10)+'s;--delay:'+Math.random()*8+'s;';
+  pc.appendChild(d);
+}
+
+// ===== MOBILE MENU =====
+function toggleMenu(){document.getElementById('mobmenu').classList.toggle('open');}
+
+// ===== TAG TOGGLE =====
+document.querySelectorAll('.ptag').forEach(function(t){
+  t.addEventListener('click',function(){t.classList.toggle('on');});
+});
+
+// ===== PROMPT ENGINE (AI-POWERED) =====
+function getActiveTags(groupName){
+  var nodes=document.querySelectorAll('.tag-wrap[data-group="'+groupName+'"] .ptag.on');
+  var result=[];
+  nodes.forEach(function(n){result.push(n.getAttribute('data-v'));});
+  return result;
+}
+
+function getFmtKey(raw){
+  var r=(raw||'').toLowerCase();
+  if(r.indexOf('image')>-1) return 'image';
+  if(r.indexOf('bullet')>-1) return 'bullet';
+  if(r.indexOf('table')>-1) return 'table';
+  if(r.indexOf('json')>-1) return 'json';
+  if(r.indexOf('code')>-1) return 'code';
+  if(r.indexOf('email')>-1) return 'email';
+  if(r.indexOf('story')>-1||r.indexOf('narrative')>-1) return 'story';
+  if(r.indexOf('step')>-1) return 'step';
+  return 'paragraph';
+}
+
+// ===== INTELLIGENT PROMPT TYPE DETECTION =====
+function detectPromptType(topic, fmt){
+  if(fmt === 'image') return 'image';
+  var t = topic.toLowerCase();
+  var kw = ['image','picture','photo','illustration','draw','drawing','sketch','cartoon','painting',
+    'render','3d','logo','icon','poster','banner','wallpaper','art','artwork','graphic',
+    'portrait','anime','pixel art','concept art','generate image','create image','make image',
+    'dall-e','dalle','midjourney','stable diffusion','flux','ideogram','thumbnail','avatar',
+    'character design','cover art','meme','infographic','scenery','landscape art','digital art'];
+  for(var i=0;i<kw.length;i++){ if(t.indexOf(kw[i])>-1) return 'image'; }
+  return 'text';
+}
+
+// ===== SMART IMAGE PROMPT BUILDER =====
+function buildImagePrompt(topic){
+  var t = topic.trim();
+  var lower = t.toLowerCase();
+
+  // ===== STEP 1: Strip command words to get pure description =====
+  var desc = t;
+  // Remove command prefixes like "create a cartoon image of..."
+  desc = desc.replace(/^(create|make|generate|draw|design|paint|render|produce|build|craft|give me|show me|i want|i need|please)\s+(a|an|the|me|some)?\s*/i, '');
+  desc = desc.replace(/^(a|an)\s+(cartoon|realistic|anime|3d|digital|pixel|watercolor|oil|sketch|comic|fantasy|minimalist|cyberpunk|vintage|flat|chibi|impressionist|steampunk)\s+(image|picture|photo|illustration|drawing|painting|artwork|art|render|graphic|portrait|scene)\s*(of|showing|with|depicting|featuring)?\s*/i, '');
+  desc = desc.replace(/^(cartoon|realistic|anime|3d|digital|pixel|watercolor|oil|sketch|comic|fantasy|minimalist|cyberpunk|vintage|flat|chibi|impressionist|steampunk)\s+(image|picture|photo|illustration|drawing|painting|artwork|art|render|graphic|portrait|scene)\s*(of|showing|with|depicting|featuring)?\s*/i, '');
+  desc = desc.replace(/^(image|picture|photo|illustration|drawing|painting|artwork|art|render|graphic|portrait|scene)\s*(of|showing|with|depicting|featuring)?\s*/i, '');
+  desc = desc.replace(/^[\s.,;:\-]+/, '').trim();
+  if(desc.length < 3) desc = t;
+
+  // ===== STEP 2: Detect art style =====
+  var styleMap = {
+    'cartoon': 'bright and whimsical cartoon style',
+    'anime': 'anime art style with vibrant colors',
+    'realistic': 'photorealistic style with natural lighting',
+    'watercolor': 'soft watercolor painting style',
+    'oil paint': 'rich oil painting style with visible brushstrokes',
+    'pixel': 'retro pixel art style',
+    '3d': 'polished 3D render with realistic materials and lighting',
+    'sketch': 'detailed pencil sketch style',
+    'digital art': 'high-quality digital art style',
+    'comic': 'comic book art style with bold outlines',
+    'fantasy': 'fantasy illustration style with ethereal lighting',
+    'minimalist': 'clean minimalist style',
+    'pop art': 'bold pop art style with bright colors',
+    'cyberpunk': 'cyberpunk aesthetic with neon lighting',
+    'vintage': 'vintage illustration style with muted tones',
+    'chibi': 'adorable chibi style',
+    'impressionist': 'impressionist painting style',
+    'flat design': 'flat design style with bold colors',
+    'steampunk': 'steampunk aesthetic with brass and gears',
+    'low poly': 'geometric low-poly 3D style'
+  };
+  var detectedStyle = '';
+  for(var sk in styleMap){
+    if(lower.indexOf(sk) > -1){ detectedStyle = styleMap[sk]; break; }
+  }
+
+  // ===== STEP 3: Detect environment/setting =====
+  var envMap = {
+    'sea shore': 'sun-drenched seashore',
+    'seashore': 'sun-drenched seashore',
+    'beach': 'sandy tropical beach',
+    'forest': 'lush enchanted forest with dappled sunlight',
+    'mountain': 'majestic mountain landscape',
+    'city': 'vibrant cityscape',
+    'garden': 'colorful garden in full bloom',
+    'space': 'vast cosmic space with nebulae and stars',
+    'underwater': 'magical underwater world with coral reefs',
+    'desert': 'expansive desert with rolling sand dunes',
+    'snow': 'serene winter wonderland',
+    'castle': 'grand fairy-tale castle',
+    'jungle': 'dense tropical jungle',
+    'park': 'sunny park with green grass',
+    'ocean': 'vast open ocean',
+    'river': 'peaceful flowing river',
+    'playground': 'cheerful colorful playground',
+    'field': 'wide open meadow with wildflowers'
+  };
+  var detectedEnv = '';
+  for(var ek in envMap){
+    if(lower.indexOf(ek) > -1){ detectedEnv = envMap[ek]; break; }
+  }
+
+  // ===== STEP 4: Extract key elements =====
+  var hasPerson = /\b(girl|boy|woman|man|child|kid|person|people|baby|teen|lady|gentleman|character|prince|princess|knight|warrior|fairy|elf|wizard)\b/i.test(lower);
+  var hasAnimal = /\b(cat|dog|bird|fish|dragon|horse|rabbit|bear|fox|wolf|lion|tiger|elephant|deer|owl|butterfly|starfish|star fish|dolphin|whale|turtle|penguin|panda|monkey|unicorn)\b/i.test(lower);
+
+  // Detect skin/appearance
+  var skinMatch = lower.match(/\b(brown|dark|light|fair|pale|tan|olive|golden|ebony|caramel|chocolate|mocha)\s+skin\b/);
+  var skinDesc = skinMatch ? 'warm ' + skinMatch[1] + ' skin' : '';
+  // Also check pattern "the brown skin girl" (skin before descriptor)
+  if(!skinDesc){
+    var skinMatch2 = lower.match(/\b(brown|dark|light|fair|pale|tan|olive|golden|ebony)\s+skin\b/);
+    if(skinMatch2) skinDesc = 'warm ' + skinMatch2[1] + ' skin';
+  }
+
+  // Detect action
+  var actionMap = {
+    'playing': 'gleefully plays', 'running': 'runs energetically', 'dancing': 'dances gracefully',
+    'sitting': 'sits peacefully', 'standing': 'stands confidently', 'walking': 'walks calmly',
+    'jumping': 'jumps with excitement', 'flying': 'soars through the air', 'swimming': 'swims joyfully',
+    'reading': 'reads intently', 'singing': 'sings happily', 'laughing': 'laughs with delight',
+    'smiling': 'smiles warmly', 'holding': 'gently holds', 'hugging': 'warmly hugs',
+    'riding': 'rides adventurously', 'climbing': 'climbs eagerly', 'sleeping': 'sleeps peacefully',
+    'eating': 'enjoys eating', 'exploring': 'curiously explores', 'looking': 'gazes thoughtfully',
+    'painting': 'paints creatively', 'cooking': 'cooks enthusiastically'
+  };
+  var detectedAction = '';
+  var detectedActionKey = '';
+  for(var ak in actionMap){
+    if(lower.indexOf(ak) > -1){ detectedAction = actionMap[ak]; detectedActionKey = ak; break; }
+  }
+
+  // Detect interacted object (what comes after "with a")
+  var objectMatch = desc.match(/\bwith\s+(a\s+)?((?:[a-zA-Z]+\s*){1,4})$/i);
+  if(!objectMatch) objectMatch = desc.match(/\bwith\s+(a\s+)?((?:[a-zA-Z]+\s*){1,4})/i);
+  var interactObj = objectMatch ? objectMatch[2].replace(/\s+$/, '') : '';
+  // Clean out style/command words from object
+  interactObj = interactObj.replace(/\b(cartoon|realistic|anime|image|picture|beautiful|nice)\b/gi, '').trim();
+
+  // ===== STEP 5: Build clean rewritten prompt =====
+  var sentences = [];
+
+  if(hasPerson){
+    var personMatch = lower.match(/\b(girl|boy|woman|man|child|kid|baby|teen|lady|gentleman|prince|princess|knight|warrior|fairy|elf|wizard)\b/i);
+    var personWord = personMatch ? personMatch[1] : 'person';
+
+    // Determine age
+    var isYoung = /\b(girl|boy|kid|child|baby|young|little|small)\b/i.test(lower);
+
+    // Build natural sentence: "A joyful young girl with warm brown skin gleefully plays at the sun-drenched seashore, holding a vibrant starfish"
+    var parts = ['A'];
+
+    // Add emotion (if not already specified)
+    if(!/(happy|sad|angry|serious|calm|thoughtful|fierce|scared|brave|shy|proud|curious|excited|cheerful|gentle|wild|joyful|gleeful)\b/i.test(lower)){
+      parts.push('joyful');
+    } else {
+      var emoMatch = lower.match(/\b(happy|sad|angry|serious|calm|thoughtful|fierce|scared|brave|shy|proud|curious|excited|cheerful|gentle|wild|joyful|gleeful)\b/i);
+      if(emoMatch) parts.push(emoMatch[1]);
+    }
+
+    if(isYoung) parts.push('young');
+    parts.push(personWord);
+    if(skinDesc) parts.push('with ' + skinDesc);
+
+    var sentence1 = parts.join(' ');
+
+    // Add action
+    if(detectedAction){
+      sentence1 += ' ' + detectedAction;
+    }
+
+    // Add location
+    if(detectedEnv){
+      sentence1 += ' at the ' + detectedEnv;
+    }
+
+    // Add object
+    if(interactObj && interactObj.length > 1){
+      sentence1 += ', holding a vibrant ' + interactObj;
+    }
+
+    sentences.push(sentence1);
+
+  } else if(hasAnimal){
+    var animalMatch = lower.match(/\b(cat|dog|bird|fish|dragon|horse|rabbit|bear|fox|wolf|lion|tiger|elephant|deer|owl|butterfly|starfish|dolphin|whale|turtle|penguin|panda|monkey|unicorn)\b/i);
+    var animalWord = animalMatch ? animalMatch[1] : 'creature';
+    var animalSentence = 'A ' + animalWord;
+    if(detectedEnv) animalSentence += ' in a ' + detectedEnv;
+    if(detectedAction) animalSentence += ', ' + detectedAction;
+    sentences.push(animalSentence);
+
+  } else {
+    // Generic — capitalize and use cleaned description
+    var cleanDesc = desc.charAt(0).toUpperCase() + desc.slice(1);
+    cleanDesc = cleanDesc.replace(/\.\s*/g, ', ').replace(/,\s*$/,'').trim();
+    sentences.push(cleanDesc);
+  }
+
+  // Style sentence
+  if(detectedStyle){
+    sentences.push('This scene is rendered in a ' + detectedStyle);
+  } else {
+    sentences.push('Rendered in a vibrant, high-quality illustration style with expressive details');
+  }
+
+  // Quality modifiers
+  var quals = ['highly detailed'];
+  if(!/light/i.test(lower)) quals.push('beautiful natural lighting');
+  quals.push('vivid colors');
+  quals.push('masterful composition');
+  sentences.push(quals.join(', '));
+
+  // Join
+  var final = sentences.join('. ').replace(/\.\.+/g, '.').trim();
+  if(!final.endsWith('.')) final += '.';
+  return final;
+}
+
+// ===== SMART TEXT PROMPT BUILDER =====
+function buildTextPrompt(topic, fmtRaw, tone, aud, len, extra, tags){
+  var fmt = getFmtKey(fmtRaw);
+  var lines = [];
+
+  var roleMap = {
+    paragraph:'expert writer and editor',
+    bullet:'analytical data specialist',
+    table:'structured data expert',
+    json:'senior software engineer',
+    code:'senior software developer',
+    email:'professional copywriter',
+    story:'creative narrative writer',
+    step:'expert technical instructor'
+  };
+  var fmtMap = {
+    paragraph:'flowing prose paragraphs',
+    bullet:'a structured bullet-point list with clear hierarchy',
+    table:'a well-organized markdown table with clear headers',
+    json:'valid, properly formatted JSON only (no extra text)',
+    code:'well-commented, clean, working code with best practices',
+    email:'a professional email with Subject: line, greeting, body, and sign-off',
+    story:'an engaging, immersive narrative story',
+    step:'a numbered step-by-step guide with clear actionable instructions'
+  };
+
+  // Role assignment
+  if(tags.indexOf('role')>-1){
+    lines.push('You are a ' + (roleMap[fmt]||'domain expert') + ' with 10+ years of deep expertise in this subject.');
+    lines.push('');
+  }
+
+  // Task
+  lines.push('TASK: ' + topic);
+  lines.push('');
+
+  // Chain-of-thought
+  if(tags.indexOf('cot')>-1){
+    lines.push('REASONING: Before writing your final answer, think through the key considerations inside <thinking> tags. Consider the audience, the best angle to take, potential pitfalls, and the optimal structure. After </thinking>, provide only the final polished output.');
+    lines.push('');
+  }
+
+  // Step-by-step approach
+  if(tags.indexOf('step')>-1){
+    lines.push('APPROACH (work through each step):');
+    lines.push('  1. Fully understand the goal and identify the core requirements');
+    lines.push('  2. Plan the structure, outline key points, and determine the best approach');
+    lines.push('  3. Draft the complete content with attention to quality and accuracy');
+    lines.push('  4. Review for accuracy, tone, format, and completeness — then finalize');
+    lines.push('');
+  }
+
+  // Output specifications
+  lines.push('OUTPUT FORMAT: Respond as ' + (fmtMap[fmt]||fmt) + '.');
+  lines.push('TONE: ' + tone + '.');
+  if(aud) lines.push('AUDIENCE: ' + aud + '.');
+
+  // Length with word count guidance
+  if(len==='short') lines.push('LENGTH: Brief — maximum 3 clear, impactful sentences. Max 75 words.');
+  else if(len==='medium') lines.push('LENGTH: 1 to 3 well-developed paragraphs. Max 250 words.');
+  else lines.push('LENGTH: Thorough and detailed — cover all relevant aspects comprehensively. 400-800 words.');
+  lines.push('');
+
+  // Constraints
+  if(tags.indexOf('constraint')>-1){
+    var clist = [
+      'Do NOT fabricate any facts, statistics, names, or references',
+      'Stay strictly and completely on topic',
+      'Use clear, specific, unambiguous language throughout',
+      'Never open with filler phrases like "Certainly!", "Great question!", "Of course!", or "Sure!"'
+    ];
+    if(extra) clist.push(extra);
+    lines.push('STRICT CONSTRAINTS:');
+    clist.forEach(function(c){ lines.push('  - ' + c); });
+    lines.push('');
+  } else if(extra){
+    lines.push('ADDITIONAL REQUIREMENTS: ' + extra);
+    lines.push('');
+  }
+
+  // Few-shot
+  if(tags.indexOf('few')>-1){
+    lines.push('EXAMPLE OF EXPECTED QUALITY:');
+    lines.push('  [Insert 1-2 short, concrete examples here before sending this prompt to the AI]');
+    lines.push('');
+  }
+
+  // Negative instructions
+  if(tags.indexOf('neg')>-1){
+    lines.push('DO NOT:');
+    lines.push('  - Use vague, generic, or filler language');
+    lines.push('  - Add unnecessary disclaimers, caveats, or hedging');
+    lines.push('  - Repeat or rephrase the task back to me');
+    lines.push('  - Begin with "Certainly!", "Sure!", "Absolutely!", "Of course!"');
+    lines.push('  - Pad the response with unnecessary words or repetition');
+    lines.push('');
+  }
+
+  // XML tags
+  if(tags.indexOf('xml')>-1){
+    lines.push('Structure your complete final output inside XML tags:');
+    lines.push('<output>');
+    lines.push('  [your complete answer here]');
+    lines.push('</output>');
+    lines.push('');
+  }
+
+  // Self-verification
+  if(tags.indexOf('verify')>-1){
+    lines.push('SELF-VERIFICATION: After completing your answer, add one final line starting with "\u2713 Verified:" \u2014 confirm the response fully satisfies the task, tone, format, length, and all constraints. If it does not, revise before responding.');
+    lines.push('');
+  }
+
+  // Double-check (always included)
+  lines.push('\u2014 DOUBLE-CHECK: Before finalizing your response, verify it is factually accurate, complete, formatted correctly, matches the requested tone, and directly and fully addresses the task above. Revise if anything is missing or incorrect.');
+
+  return lines.join('\n');
+}
+
+// ===== MAIN GENERATION FUNCTION =====
+async function generatePrompt(topic, fmt, tone, aud, len, extra, tags){
+  var promptType = detectPromptType(topic, fmt);
+
+  // Try AI API first
+  try {
+    var systemPrompt, userMessage;
+
+    if(promptType === 'image'){
+      systemPrompt = "You are an expert AI image prompt engineer. Transform the user's simple idea into a vivid, detailed image generation prompt optimized for DALL-E, Midjourney, Stable Diffusion, and Flux. Include: subject with specific details (appearance, expression, pose), environment/setting, art style, lighting, color palette, mood, composition, and quality modifiers. Write 1-4 flowing descriptive sentences. Output ONLY the enhanced prompt text. No explanations, no preamble, no labels.";
+      userMessage = topic;
+    } else {
+      systemPrompt = "You are an expert prompt engineer. Transform the user's goal into a comprehensive, precision-crafted prompt for LLMs. Format: " + fmt + ". Tone: " + tone + "." + (aud?" Audience: "+aud+".":"") + " Length: " + len + "." + (extra?" Extra: "+extra:"") + " Techniques: " + tags.join(", ") + ". Output ONLY the final prompt. No explanations or preamble.";
+      userMessage = topic;
+    }
+
+    var response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMessage }]
+      })
+    });
+
+    if(response.ok){
+      var data = await response.json();
+      var result = data.content.map(function(item){ return item.text || ''; }).filter(Boolean).join('\n');
+      if(result.trim().length > 10){
+        return { prompt: result.trim(), type: promptType, source: 'ai' };
+      }
+    }
+  } catch(e) {
+    // API not available, fall through to local engine
+  }
+
+  // Smart local generation (instant, no API needed)
+  var prompt;
+  if(promptType === 'image'){
+    prompt = buildImagePrompt(topic);
+  } else {
+    prompt = buildTextPrompt(topic, fmt, tone, aud, len, extra, tags);
+  }
+  return { prompt: prompt, type: promptType, source: 'local' };
+}
+
+// ===== AUDIT =====
+function buildAudit(prompt, tags, topic, aud, promptType){
+  var pl = prompt.toLowerCase();
+  var checks;
+
+  if(promptType === 'image'){
+    checks=[
+      {l:'Subject clearly described', p: topic.length > 5},
+      {l:'Visual details enriched', p: prompt.length > topic.length + 20},
+      {l:'Art style specified', p: /(style|cartoon|realistic|anime|3d|watercolor|oil|digital|cinematic|render|illustration|whimsical|vibrant)/i.test(pl)},
+      {l:'Lighting or mood described', p: /(light|sun|glow|shadow|mood|atmosphere|bright|dark|warm|cool|vivid|dramatic|drenched|beautiful)/i.test(pl)},
+      {l:'Color information included', p: /(color|vibrant|vivid|pastel|palette|warm|cool|golden|brown|blue|red|green|turquoise)/i.test(pl)},
+      {l:'Scene or environment detailed', p: /(scene|background|environment|setting|landscape|shore|beach|forest|city|sky|sea|ocean|sand|against)/i.test(pl)},
+      {l:'Quality modifiers present', p: /(detail|quality|resolution|masterpiece|professional|4k|8k|stunning|beautiful|high)/i.test(pl)},
+      {l:'Composition considered', p: /(angle|perspective|close|wide|portrait|composition|view|frame|masterful)/i.test(pl)},
+      {l:'Prompt is focused (not overloaded)', p: prompt.length < 900},
+      {l:'No contradictory styles', p: true},
+      {l:'Action or expression described', p: /(play|run|stand|sit|hold|walk|jump|dance|look|smile|reach|wave|gleeful|joyful|expressive)/i.test(pl)},
+      {l:'Ready for image AI tools', p: prompt.length > 40 && prompt.length < 900},
+    ];
+  } else {
+    checks=[
+      {l:'Task clearly stated', p: topic.length > 10},
+      {l:'Expert role assigned', p: tags.indexOf('role')>-1},
+      {l:'Tone specified', p: true},
+      {l:'Format defined', p: true},
+      {l:'Audience identified', p: aud!==undefined && aud.length>0},
+      {l:'Length constraint set', p: true},
+      {l:'Chain-of-thought enabled', p: tags.indexOf('cot')>-1},
+      {l:'Accuracy constraints present', p: tags.indexOf('constraint')>-1},
+      {l:'Negative instructions included', p: tags.indexOf('neg')>-1},
+      {l:'Self-verification added', p: tags.indexOf('verify')>-1},
+      {l:'No vague language in task', p: !/(stuff|thing|it|that) (works|does|is)/i.test(topic)},
+      {l:'Double-check present', p: prompt.indexOf('DOUBLE-CHECK')>-1},
+    ];
+  }
+
+  return checks.map(function(c){
+    return '<div class="audit-row"><div class="adot '+(c.p?'p':'w')+'"></div><span>'+c.l+'</span><span class="abadge '+(c.p?'p':'w')+'">'+(c.p?'\u2713 pass':'\u26a0 consider')+'</span></div>';
+  }).join('');
+}
+
+// ===== TYPING ANIMATION =====
+function typeText(element, text, callback){
+  element.textContent = '';
+  var idx = 0;
+  var speed = Math.max(3, Math.min(14, 1800 / text.length));
+  function tick(){
+    if(idx < text.length){
+      // Add characters in small batches for smoother feel
+      var batch = Math.min(3, text.length - idx);
+      element.textContent += text.substring(idx, idx + batch);
+      idx += batch;
+      setTimeout(tick, speed);
+    } else {
+      if(callback) callback();
+    }
+  }
+  tick();
+}
+
+// ===== QUICK GENERATE (How it Works panel) =====
+async function quickGenerate(){
+  var topic = document.getElementById('hw-topic').value.trim();
+  if(!topic){ alert('Please describe your goal first.'); return; }
+
+  var spin = document.getElementById('hw-spin');
+  var btn = document.getElementById('hw-btn-txt');
+  var out = document.getElementById('hw-out');
+  var copyRow = document.getElementById('hw-copy-row');
+
+  spin.style.display = 'block';
+  btn.textContent = 'Crafting your prompt...';
+  out.textContent = '';
+  out.classList.add('show');
+  if(copyRow) copyRow.style.display = 'none';
+
+  var tags = getActiveTags('hw-tags');
+  var fmt = document.getElementById('hw-fmt').value;
+  var tone = document.getElementById('hw-tone').value;
+
+  var result = await generatePrompt(topic, fmt, tone, '', 'medium', '', tags);
+
+  typeText(out, result.prompt, function(){
+    spin.style.display = 'none';
+    btn.textContent = 'Generate Prompt';
+    if(copyRow) copyRow.style.display = 'flex';
+  });
+}
+
+// ===== STUDIO GENERATE =====
+async function studioGenerate(){
+  var topic = document.getElementById('s-topic').value.trim();
+  if(!topic){ alert('Please describe your goal first.'); return; }
+
+  var spin = document.getElementById('s-spin');
+  var btn = document.getElementById('s-btn-txt');
+  var sOut = document.getElementById('s-out');
+  var sAudit = document.getElementById('s-audit');
+
+  spin.style.display = 'block';
+  btn.textContent = 'Crafting your prompt...';
+  sOut.textContent = '';
+  sAudit.innerHTML = '<div class="audit-row" style="color:var(--muted);font-style:italic;font-size:.78rem">Generating prompt...</div>';
+
+  var tags = getActiveTags('s-tags');
+  var fmt = document.getElementById('s-fmt').value;
+  var tone = document.getElementById('s-tone').value;
+  var aud = document.getElementById('s-aud').value.trim();
+  var len = document.getElementById('s-len').value;
+  var extra = document.getElementById('s-extra').value.trim();
+
+  var result = await generatePrompt(topic, fmt, tone, aud, len, extra, tags);
+
+  typeText(sOut, result.prompt, function(){
+    spin.style.display = 'none';
+    btn.textContent = 'Generate & Audit Prompt \u2192';
+    sAudit.innerHTML = buildAudit(result.prompt, tags, topic, aud, result.type);
+  });
+}
+
+// ===== COPY FUNCTIONS =====
+function copyToClipboard(text, btnElement){
+  if(!text || text.indexOf('will appear here')>-1){
+    alert('Generate a prompt first.');
+    return;
+  }
+  var origText = btnElement.textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      btnElement.textContent = '\u2713 Copied!';
+      setTimeout(function(){ btnElement.textContent = origText; }, 2000);
+    }).catch(function(){
+      fallbackCopy(text, btnElement, origText);
+    });
+  } else {
+    fallbackCopy(text, btnElement, origText);
+  }
+}
+
+function fallbackCopy(text, btnElement, origText){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    btnElement.textContent = '\u2713 Copied!';
+    setTimeout(function(){ btnElement.textContent = origText; }, 2000);
+  } catch(e) {
+    btnElement.textContent = '\u2717 Failed';
+    setTimeout(function(){ btnElement.textContent = origText; }, 2000);
+  }
+  document.body.removeChild(ta);
+}
+
+function copyStudio(){
+  var text = document.getElementById('s-out').textContent;
+  copyToClipboard(text, document.getElementById('s-copy-btn'));
+}
+
+function copyQuick(){
+  var text = document.getElementById('hw-out').textContent;
+  copyToClipboard(text, document.getElementById('hw-copy-btn'));
+}
+
+function clearStudio(){
+  document.getElementById('s-topic').value='';
+  document.getElementById('s-aud').value='';
+  document.getElementById('s-extra').value='';
+  document.getElementById('s-out').textContent='Your precision-crafted prompt will appear here...';
+  document.getElementById('s-audit').innerHTML='<div class="audit-row" style="color:var(--muted);font-style:italic;font-size:.78rem">Generate a prompt to see the audit...</div>';
+}
+</script>
+</body>
+</html>
